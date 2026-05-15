@@ -1,0 +1,561 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Family Chat</title>
+  <style>
+    :root {
+      --bg: #ece5dd;
+      --card: #ffffff;
+      --border: transparent;
+      --text: #17212b;
+      --muted: #54656f;
+      --primary: #075e54;
+      --primary-dark: #054a41;
+      --accent: #25d366;
+      --danger: #d93025;
+      --shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+      --bubble: #dcf8c6;
+      --bubble-other: #fff;
+      --input-bg: #f2f5f1;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .page {
+      width: min(100%, 760px);
+      margin: 0 auto;
+      padding: 12px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 16px;
+      padding: 18px;
+      background: var(--primary);
+      border-radius: 20px;
+      color: white;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: clamp(2rem, 3vw, 2.6rem);
+      letter-spacing: -0.04em;
+    }
+
+    header p {
+      margin: 12px auto 0;
+      max-width: 680px;
+      line-height: 1.6;
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .grid {
+      display: grid;
+      gap: 20px;
+      grid-template-columns: 1fr;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(0, 0, 0, 0.05);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      padding: 24px;
+    }
+
+    .card.small {
+      padding: 18px;
+    }
+
+    .card h2 {
+      margin-top: 0;
+      margin-bottom: 16px;
+      font-size: 1.25rem;
+    }
+
+    .label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .input,
+    .textarea,
+    .button,
+    .button-secondary {
+      width: 100%;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      padding: 14px 16px;
+      font-size: 1rem;
+      font-family: inherit;
+      transition: all 0.2s ease;
+      outline: none;
+      background: var(--input-bg);
+    }
+
+    .input:focus,
+    .textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(66, 153, 225, 0.12);
+    }
+
+    .textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    .button {
+      background: var(--primary);
+      color: white;
+      border-color: transparent;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .button:hover {
+      background: var(--primary-dark);
+    }
+
+    .button-secondary {
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .messages-container {
+      display: flex;
+      flex-direction: column;
+      height: min(60vh, 520px);
+      min-height: 300px;
+      overflow-y: auto;
+      padding-right: 4px;
+      margin-bottom: 18px;
+    }
+
+    .message-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .message-item {
+      border: none;
+      border-radius: 28px;
+      padding: 16px 18px;
+      background: var(--bubble-other);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.04);
+      max-width: 88%;
+      word-break: break-word;
+    }
+
+    .message-item.sent {
+      align-self: flex-end;
+      background: var(--bubble);
+    }
+
+    .message-item.received {
+      align-self: flex-start;
+      background: var(--bubble-other);
+    }
+
+    .message-item strong {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--primary-dark);
+    }
+
+    .message-item time {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .message-link {
+      color: var(--primary);
+      text-decoration: none;
+      word-break: break-word;
+    }
+
+    .message-link:hover {
+      text-decoration: underline;
+    }
+
+    .status-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      font-size: 0.95rem;
+      color: white;
+      background: var(--primary);
+      border-radius: 18px;
+      padding: 14px 18px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.15);
+      color: white;
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 0.88rem;
+      border: none;
+    }
+
+    .note {
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    .info-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 10px;
+    }
+
+    .info-list li {
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: #f7fbff;
+      border: 1px solid #dbe8f7;
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 16px;
+    }
+
+    .table th,
+    .table td {
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      font-size: 0.95rem;
+    }
+
+    .table th {
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .table td:last-child {
+      font-weight: 600;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .error,
+    .success {
+      padding: 12px 14px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+      font-size: 0.95rem;
+    }
+
+    .error {
+      background: #fff1f0;
+      color: #9b2c2c;
+      border: 1px solid #fed7d7;
+    }
+
+    .success {
+      background: #f0fff4;
+      color: #2f855a;
+      border: 1px solid #c6f6d5;
+    }
+
+    @media (max-width: 860px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <h1>Family Chat</h1>
+      <p>A place for a family</p>
+    </header>
+
+    <div class="grid">
+      <section class="card" id="login-card">
+        <h2>Login with family password</h2>
+        <div id="login-alert" class="error hidden"></div>
+        <label class="label" for="family-name">Your name</label>
+        <input id="family-name" class="input" type="text" placeholder="Amit, Luna, Arnob, Aritra etc." autocomplete="name" />
+        <label class="label" for="family-password">Family password</label>
+        <input id="family-password" class="input" type="password" placeholder="Enter shared password" />
+        <br><br>
+        <button id="login-button" class="button" type="button">Open board</button>
+        <center>
+        <p class="note">One shared password keeps this board private. Use the same password on every family device.</p>
+        </center>
+      </section>
+
+    </div>
+
+    <section id="board-section" class="card hidden">
+      <div class="status-line">
+        <div>
+          <span class="tag">Live updates</span>
+          <span id="login-welcome" style="margin-left:12px; font-weight:600;"></span>
+        </div>
+        <div id="notification-status" class="tag">Notifications off</div>
+      </div>
+
+      <div id="board-alert" class="success hidden"></div>
+      <div class="note">Messages appear instantly here and in other open tabs for the family chat.</div>
+      <div class="messages-container">
+        <ul id="message-list" class="message-list"></ul>
+      </div>
+
+      <div style="margin-top: 24px;">
+        <label class="label" for="new-message">Send a message</label>
+        <textarea id="new-message" class="textarea" placeholder="Type your message here..."></textarea>
+        <button id="send-button" class="button" type="button" style="margin-top: 14px;">Post message</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const FAMILY_PASSWORD = 'family123';
+    const STORAGE_KEY = 'familyBoard_messages';
+    const storage = window.localStorage;
+
+    const loginCard = document.getElementById('login-card');
+    const boardSection = document.getElementById('board-section');
+    const loginButton = document.getElementById('login-button');
+    const sendButton = document.getElementById('send-button');
+    const familyNameInput = document.getElementById('family-name');
+    const familyPasswordInput = document.getElementById('family-password');
+    const newMessageInput = document.getElementById('new-message');
+    const messageList = document.getElementById('message-list');
+    const loginAlert = document.getElementById('login-alert');
+    const boardAlert = document.getElementById('board-alert');
+    const notificationStatus = document.getElementById('notification-status');
+    const loginWelcome = document.getElementById('login-welcome');
+
+    let currentUserName = '';
+    let lastSeenMessageId = null;
+
+    function loadMessages() {
+      const raw = storage.getItem(STORAGE_KEY);
+      if (!raw) return [];
+      try {
+        return JSON.parse(raw) || [];
+      } catch (error) {
+        console.warn('Invalid message storage', error);
+        return [];
+      }
+    }
+
+    function saveMessages(messages) {
+      storage.setItem(STORAGE_KEY, JSON.stringify(messages));
+    }
+
+    function formatTimestamp(ts) {
+      return new Date(ts).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+    }
+
+    function createMessageHTML(msg) {
+      const sideClass = msg.sender === currentUserName ? 'sent' : 'received';
+      const text = msg.text
+        .replace(/(https?:\/\/\S+)/g, '<a class="message-link" href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
+      return `
+        <li class="message-item ${sideClass}">
+          <strong>${escapeHtml(msg.sender)}</strong>
+          <time>${formatTimestamp(msg.createdAt)}</time>
+          <div>${text}</div>
+        </li>
+      `;
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function renderMessages() {
+      const messages = loadMessages();
+      if (messages.length === 0) {
+        messageList.innerHTML = '<li class="message-item received"><strong>No messages yet</strong><div>Post the first family note or Zoom link.</div></li>';
+        scrollChatToBottom();
+        return;
+      }
+      messageList.innerHTML = messages
+        .sort((a, b) => a.createdAt - b.createdAt)
+        .map(createMessageHTML)
+        .join('');
+      scrollChatToBottom();
+    }
+
+    function scrollChatToBottom() {
+      const container = document.querySelector('.messages-container');
+      if (container) {
+        container.scrollTop = container.scrollHeight;
+      }
+    }
+
+    function notifyUser(title, text) {
+      if (Notification.permission !== 'granted') return;
+      new Notification(title, {
+        body: text,
+        icon: 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2224%22 height=%2224%22 viewBox=%220 0 24 24%22%3E%3Cpath fill=%22%232B6CB0%22 d=%22M12 2C7.59 2 4 5.59 4 10v4.28l-1.7 1.7a1 1 0 0 0 .7 1.7h15.99a1 1 0 0 0 .7-1.7L20 14.28V10c0-4.41-3.59-8-8-8zm0 20a3 3 0 0 0 2.83-2H9.17A3 3 0 0 0 12 22z%22/%3E%3C/svg%3E',
+      });
+    }
+
+    function requestNotificationPermission() {
+      if (!('Notification' in window)) {
+        notificationStatus.textContent = 'Notifications unavailable';
+        return;
+      }
+      if (Notification.permission === 'granted') {
+        notificationStatus.textContent = 'Notifications enabled';
+        return;
+      }
+      Notification.requestPermission().then(permission => {
+        notificationStatus.textContent = permission === 'granted' ? 'Notifications enabled' : 'Notifications off';
+      });
+    }
+
+    function showLoginError(message) {
+      loginAlert.textContent = message;
+      loginAlert.classList.remove('hidden');
+    }
+
+    function hideLoginError() {
+      loginAlert.classList.add('hidden');
+      loginAlert.textContent = '';
+    }
+
+    function showBoardMessage(message) {
+      boardAlert.textContent = message;
+      boardAlert.classList.remove('hidden');
+      setTimeout(() => boardAlert.classList.add('hidden'), 3200);
+    }
+
+    function openBoard() {
+      currentUserName = familyNameInput.value.trim() || 'Family Member';
+      const password = familyPasswordInput.value.trim();
+
+      if (!password) {
+        showLoginError('Enter the shared family password.');
+        return;
+      }
+
+      if (password !== FAMILY_PASSWORD) {
+        showLoginError('Incorrect password. Please try again.');
+        return;
+      }
+
+      hideLoginError();
+      loginCard.classList.add('hidden');
+      boardSection.classList.remove('hidden');
+      loginWelcome.textContent = `Welcome, ${escapeHtml(currentUserName)}.`;
+      renderMessages();
+      requestNotificationPermission();
+      const loaded = loadMessages();
+      lastSeenMessageId = loaded.length ? loaded[loaded.length - 1].id : null;
+    }
+
+    function getNextMessageId() {
+      const messages = loadMessages();
+      return messages.length ? Math.max(...messages.map(m => m.id)) + 1 : 1;
+    }
+
+    function postMessage() {
+      const rawText = newMessageInput.value.trim();
+      if (!rawText) {
+        showBoardMessage('Type a message before posting.');
+        return;
+      }
+
+      const messages = loadMessages();
+      const message = {
+        id: getNextMessageId(),
+        sender: currentUserName,
+        text: rawText,
+        createdAt: Date.now(),
+      };
+      messages.push(message);
+      saveMessages(messages);
+      newMessageInput.value = '';
+      renderMessages();
+      showBoardMessage('Message posted. Shared board updated!');
+      if (Notification.permission === 'granted') {
+        notifyUser('Family board updated', `${currentUserName}: ${rawText.substring(0, 80)}`);
+      }
+      lastSeenMessageId = message.id;
+    }
+
+    window.addEventListener('storage', event => {
+      if (event.key !== STORAGE_KEY) return;
+      if (!boardSection.classList.contains('hidden')) {
+        const messages = loadMessages();
+        renderMessages();
+
+        const newest = messages.length ? messages[messages.length - 1] : null;
+        if (newest && newest.id !== lastSeenMessageId) {
+          lastSeenMessageId = newest.id;
+          showBoardMessage('New family message arrived.');
+          if (Notification.permission === 'granted') {
+            notifyUser('New family message', `${newest.sender}: ${newest.text.substring(0, 80)}`);
+          }
+        }
+      }
+    });
+
+    loginButton.addEventListener('click', openBoard);
+    sendButton.addEventListener('click', postMessage);
+    familyPasswordInput.addEventListener('keydown', event => {
+      if (event.key === 'Enter') openBoard();
+    });
+    window.addEventListener('keydown', event => {
+      if (event.key === 'Enter' && document.activeElement === newMessageInput) {
+        event.preventDefault();
+        postMessage();
+      }
+    });
+
+    renderMessages();
+  </script>
+</body>
+</html>
